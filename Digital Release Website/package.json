@@ -1,0 +1,11 @@
+{
+  "name": "cgi-digital-release-form",
+  "version": "1.0.0",
+  "description": "CGI Digital / HelloNation Photo & Video Release Form",
+  "dependencies": {
+    "@netlify/blobs": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

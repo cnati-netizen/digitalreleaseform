@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CGI Digital | HelloNation — Photo &amp; Video Release</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f0f2f5; font-family: Arial, sans-serif; min-height: 100vh; padding: 2rem 1rem; }
+  .card { max-width: 740px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(10,47,94,0.10); padding: 2.5rem 2rem; }
+  .logo-header { display: flex; justify-content: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid #0a2f5e; }
+  .logo-header img { max-height: 72px; max-width: 100%; }
+  h1 { text-align: center; font-size: 22px; font-weight: 700; color: #0a2f5e; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.25rem; }
+  .subtitle { text-align: center; font-size: 13px; color: #666; margin-bottom: 1.75rem; }
+  .project-banner { background: #eef4fb; border: 1.5px solid #c8d8ee; border-radius: 8px; padding: 0.85rem 1.1rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+  .project-banner .label { font-size: 11px; font-weight: 700; color: #0a7cbf; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+  .project-banner .value { font-size: 15px; font-weight: 700; color: #0a2f5e; }
+  .legal-box { background: #f7f9fc; border: 1px solid #c8d8ee; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.75rem; font-size: 12.5px; color: #333; line-height: 1.75; max-height: 170px; overflow-y: auto; }
+  .section-label { font-size: 11px; font-weight: 700; color: #0a7cbf; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.5rem; margin-bottom: 1.25rem; }
+  .form-grid.full { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  label { font-size: 11.5px; font-weight: 700; color: #0a2f5e; text-transform: uppercase; letter-spacing: 0.5px; }
+  input[type="text"], input[type="email"], input[type="tel"] {
+    border: none; border-bottom: 2px solid #c8d8ee; padding: 7px 2px; font-size: 14px; color: #222;
+    background: transparent; outline: none; width: 100%; font-family: Arial, sans-serif;
+  }
+  input:focus { border-bottom-color: #0a7cbf; }
+  input.invalid { border-bottom-color: #c0392b; }
+  .error-msg { color: #c0392b; font-size: 11px; display: none; }
+  .error-msg.visible { display: block; }
+  .minor-toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #0a2f5e; cursor: pointer; margin-bottom: 0.75rem; }
+  .minor-toggle input { width: 16px; height: 16px; accent-color: #0a2f5e; cursor: pointer; }
+  .minor-fields { display: none; margin-bottom: 1rem; }
+  .minor-fields.visible { display: block; }
+  .divider { border: none; border-top: 1px solid #e3eaf4; margin: 1.5rem 0; }
+  .sig-section { margin-bottom: 1.25rem; }
+  .sig-label { font-size: 11.5px; font-weight: 700; color: #0a2f5e; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 7px; display: block; }
+  .sig-canvas-wrap { position: relative; border: 2px solid #c8d8ee; border-radius: 6px; background: #f7f9fc; }
+  #sigCanvas { display: block; width: 100%; height: 130px; touch-action: none; cursor: crosshair; }
+  .sig-clear { position: absolute; top: 7px; right: 9px; background: none; border: 1px solid #c8d8ee; border-radius: 4px; font-size: 11px; color: #0a7cbf; cursor: pointer; padding: 2px 9px; }
+  .sig-hint { font-size: 11px; color: #aaa; margin-top: 5px; }
+  .submit-btn { width: 100%; padding: 14px; background: #0a2f5e; color: #fff; font-size: 15px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; margin-top: 1.25rem; transition: background 0.2s; font-family: Arial, sans-serif; }
+  .submit-btn:hover { background: #0a7cbf; }
+  .submit-btn:disabled { background: #aaa; cursor: not-allowed; }
+  .status-bar { margin-top: 1rem; font-size: 13px; color: #0a7cbf; text-align: center; min-height: 20px; }
+  .status-bar.error { color: #c0392b; }
+  .loading-screen { text-align: center; padding: 3rem 1rem; }
+  .loading-screen p { color: #666; font-size: 14px; }
+  .error-screen { text-align: center; padding: 3rem 1rem; }
+  .error-screen h2 { color: #c0392b; margin-bottom: 0.5rem; }
+  .error-screen p { color: #666; font-size: 14px; }
+  .confirm-screen { display: none; text-align: center; padding: 2rem 0.5rem; }
+  .confirm-icon { width: 66px; height: 66px; border-radius: 50%; background: #e6f7ec; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+  .confirm-screen h2 { font-size: 21px; color: #0a2f5e; margin-bottom: 0.5rem; }
+  .confirm-screen p { font-size: 14px; color: #555; line-height: 1.6; }
+  @media (max-width: 540px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .card { padding: 1.5rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="loadingScreen">
+  <div class="logo-header"><img src="logo.png" alt="CGI Digital | HelloNation"></div>
+  <div class="loading-screen"><p>Loading your release form…</p></div>
+</div>
+
+<div class="card" id="errorScreen" style="display:none;">
+  <div class="logo-header"><img src="logo.png" alt="CGI Digital | HelloNation"></div>
+  <div class="error-screen">
+    <h2>Invalid Link</h2>
+    <p>This signing link is invalid or has expired. Please contact your producer for a new link.</p>
+  </div>
+</div>
+
+<div class="card" id="formApp" style="display:none;">
+  <div class="logo-header"><img src="logo.png" alt="CGI Digital | HelloNation"></div>
+  <h1>Photo &amp; Video Release</h1>
+  <p class="subtitle">CGI Digital / HelloNation — 2026</p>
+
+  <div class="project-banner">
+    <span class="label">Project</span>
+    <span class="value" id="projectBannerName"></span>
+  </div>
+
+  <div class="legal-box">
+    In consideration of the engagement as a model of the individual named below, and for other valuable consideration received, with respect to video or still imagery of me, individually, or in which I may be included with others, I hereby grant to CGI Digital, Inc. (CGI) and HelloNation, its agents and assigns and those for whom CGI is acting, and those acting with CGI's authority and permission, the absolute right and permission to use and publish the same, in whole or in part, in any and all media, now or hereafter known, for any purpose, including but not limited to, illustration, promotion, art, editorial, advertising and trade, participation in a community video program or for any reasonably related business purpose of CGI, which shall retain all rights to the produced content.<br><br>
+    I hereby release, discharge, and agree to save harmless and defend CGI Digital and HelloNation, its legal representatives, assigns, and all persons acting under permission or authority, or those for whom CGI is acting, from any liability, whether intentional or otherwise, that may occur or be produced in the taking of said imagery or in any subsequent processing thereof, as well as any publication thereof, including without limitation any claims for libel, copyright or trademark infringement or violation of any right of publicity or privacy.<br><br>
+    I hereby warrant that I am of full age and, if signing on behalf of a minor, have every right to contract for the minor in the above regard. I state further that I have read the above authorization, release and agreement prior to its execution, and that I am fully familiar with the contents thereof. This release shall be binding upon me and, if applicable, the minor and me, and my/our respective heirs, legal representatives and assigns.
+  </div>
+
+  <div class="section-label">Your Information</div>
+  <div class="form-grid">
+    <div class="field">
+      <label>Full Legal Name *</label>
+      <input type="text" id="talentName" placeholder="Full legal name">
+      <span class="error-msg" id="err-name">Required.</span>
+    </div>
+    <div class="field">
+      <label>Email Address *</label>
+      <input type="email" id="talentEmail" placeholder="email@example.com">
+      <span class="error-msg" id="err-email">Valid email required.</span>
+    </div>
+    <div class="field">
+      <label>Phone *</label>
+      <input type="tel" id="talentPhone" placeholder="(555) 555-5555">
+      <span class="error-msg" id="err-phone">Required.</span>
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input type="text" id="talentDate" readonly>
+    </div>
+  </div>
+  <div class="form-grid full" style="margin-top:1rem;">
+    <div class="field">
+      <label>Address *</label>
+      <input type="text" id="talentAddress" placeholder="Street, City, State, ZIP">
+      <span class="error-msg" id="err-address">Required.</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <label class="minor-toggle">
+    <input type="checkbox" id="minorCheck" onchange="toggleMinor()"> Signing on behalf of a minor
+  </label>
+  <div class="minor-fields" id="minorFields">
+    <div class="field">
+      <label>Parent / Guardian Printed Name *</label>
+      <input type="text" id="guardianName" placeholder="Full legal name">
+      <span class="error-msg" id="err-guardian">Required for minor.</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="sig-section">
+    <span class="sig-label">Signature of Talent / Parent Guardian *</span>
+    <div class="sig-canvas-wrap">
+      <canvas id="sigCanvas"></canvas>
+      <button class="sig-clear" type="button" onclick="clearSig()">Clear</button>
+    </div>
+    <div class="sig-hint">Sign above using mouse or touch</div>
+    <span class="error-msg" id="err-sig">Signature is required.</span>
+  </div>
+
+  <button class="submit-btn" id="submitBtn" type="button" onclick="submitForm()">Submit Release Form</button>
+  <div class="status-bar" id="statusBar"></div>
+</div>
+
+<div class="card confirm-screen" id="confirmScreen" style="display:none;">
+  <div class="logo-header"><img src="logo.png" alt="CGI Digital | HelloNation"></div>
+  <div class="confirm-icon">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+      <circle cx="17" cy="17" r="17" fill="#27ae60" opacity="0.15"/>
+      <path d="M9 17.5l5.5 5.5 10-11" stroke="#27ae60" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <h2>Release Submitted!</h2>
+  <p>Thank you! A signed copy has been emailed to you at <strong id="confirmEmail"></strong>.<br>Please keep it for your records.</p>
+</div>
+
+<script>
+let currentProject = null;
+
+const params = new URLSearchParams(window.location.search);
+const projectCode = params.get('p');
+
+if (!projectCode) {
+  show('errorScreen');
+  hide('loadingScreen');
+} else {
+  loadProject(projectCode);
+}
+
+async function loadProject(code) {
+  try {
+    const res = await fetch(`/.netlify/functions/get-project?code=${encodeURIComponent(code)}`);
+    if (!res.ok) throw new Error('Not found');
+    currentProject = await res.json();
+    document.getElementById('projectBannerName').textContent = currentProject.business_name;
+    document.getElementById('talentDate').value = new Date().toLocaleDateString('en-US', {month:'2-digit',day:'2-digit',year:'numeric'});
+    hide('loadingScreen');
+    show('formApp');
+    initCanvas();
+  } catch {
+    hide('loadingScreen');
+    show('errorScreen');
+  }
+}
+
+// Signature pad
+let canvas, ctx, drawing = false, hasSig = false;
+
+function initCanvas() {
+  canvas = document.getElementById('sigCanvas');
+  ctx = canvas.getContext('2d');
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  canvas.addEventListener('mousedown', e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; });
+  canvas.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('mouseleave', () => drawing = false);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; }, { passive: false });
+  canvas.addEventListener('touchend', () => drawing = false);
+}
+
+function resizeCanvas() {
+  const ratio = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * ratio;
+  canvas.height = rect.height * ratio;
+  ctx.scale(ratio, ratio);
+  ctx.strokeStyle = '#0a2f5e';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+}
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  if (e.touches) return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function clearSig() { ctx.clearRect(0, 0, canvas.width, canvas.height); hasSig = false; }
+function toggleMinor() { document.getElementById('minorFields').classList.toggle('visible', document.getElementById('minorCheck').checked); }
+function validateEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function showErr(id, show) { document.getElementById(id).classList.toggle('visible', show); }
+function markField(id, invalid) { const el = document.getElementById(id); if (el) el.classList.toggle('invalid', invalid); }
+function show(id) { document.getElementById(id).style.display = 'block'; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+
+async function submitForm() {
+  let valid = true;
+  const name = document.getElementById('talentName').value.trim();
+  const email = document.getElementById('talentEmail').value.trim();
+  const phone = document.getElementById('talentPhone').value.trim();
+  const date = document.getElementById('talentDate').value.trim();
+  const address = document.getElementById('talentAddress').value.trim();
+  const isMinor = document.getElementById('minorCheck').checked;
+  const guardian = document.getElementById('guardianName').value.trim();
+
+  showErr('err-name', !name); markField('talentName', !name); if (!name) valid = false;
+  const eb = !validateEmail(email); showErr('err-email', eb); markField('talentEmail', eb); if (eb) valid = false;
+  showErr('err-phone', !phone); markField('talentPhone', !phone); if (!phone) valid = false;
+  showErr('err-address', !address); markField('talentAddress', !address); if (!address) valid = false;
+  if (isMinor) { showErr('err-guardian', !guardian); markField('guardianName', !guardian); if (!guardian) valid = false; }
+  showErr('err-sig', !hasSig); if (!hasSig) valid = false;
+
+  if (!valid) {
+    document.querySelector('.invalid, .error-msg.visible')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  const statusBar = document.getElementById('statusBar');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+  statusBar.textContent = 'Saving your release…';
+  statusBar.className = 'status-bar';
+
+  try {
+    const resp = await fetch('/.netlify/functions/submit-release', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        projectId: currentProject.id,
+        projectCode: params.get('p'),
+        businessName: currentProject.business_name,
+        talentName: name,
+        talentEmail: email,
+        talentPhone: phone,
+        talentDate: date,
+        talentAddress: address,
+        isMinor,
+        guardianName: guardian,
+        signatureDataUrl: canvas.toDataURL('image/png'),
+      }),
+    });
+
+    const result = await resp.json();
+    if (!resp.ok) throw new Error(result.error || 'Submission failed');
+
+    document.getElementById('confirmEmail').textContent = email;
+    hide('formApp');
+    show('confirmScreen');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    statusBar.textContent = 'Error: ' + err.message;
+    statusBar.className = 'status-bar error';
+    btn.disabled = false;
+    btn.textContent = 'Submit Release Form';
+  }
+}
+</script>
+</body>
+</html>

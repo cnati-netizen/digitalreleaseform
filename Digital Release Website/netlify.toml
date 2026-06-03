@@ -1,0 +1,24 @@
+[build]
+  command    = "npm install"
+  functions  = "netlify/functions"
+  publish    = "."
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/sign"
+  to   = "/sign.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to   = "/admin.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options    = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy    = "strict-origin-when-cross-origin"
